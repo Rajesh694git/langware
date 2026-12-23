@@ -1,0 +1,32 @@
+[
+  {
+    "memory_id": "M001",
+    "user_id": "U001",
+    "content": "User likes coffee",
+    "category": "preference",
+    "language": "tanglish",
+    "session_id": "S001",
+    "timestamp": "2026-01-01T10:00:00+00:00",
+    "topic": "coffee"
+  },
+  {
+    "memory_id": "M002",
+    "user_id": "U001",
+    "content": "User prefers filter coffee",
+    "category": "preference",
+    "language": "english",
+    "session_id": "S002",
+    "timestamp": "2026-01-02T10:00:00+00:00",
+    "topic": "coffee"
+  },
+  {
+    "memory_id": "M003",
+    "user_id": "U001",
+    "content": "User enjoys visiting hill stations",
+    "category": "interest",
+    "language": "english",
+    "session_id": "S003",
+    "timestamp": "2026-01-03T10:00:00+00:00",
+    "topic": "travel"
+  }
+]

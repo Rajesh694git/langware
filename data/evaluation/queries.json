@@ -1,0 +1,18 @@
+[
+  {
+    "query_id": "Q001",
+    "user_id": "U001",
+    "query": "What coffee would you recommend?",
+    "language": "english",
+    "session_id": "S004",
+    "relevant_memory_ids": ["M001", "M002"]
+  },
+  {
+    "query_id": "Q002",
+    "user_id": "U001",
+    "query": "Enakku next trip ku enga suggest pannuva?",
+    "language": "tanglish",
+    "session_id": "S005",
+    "relevant_memory_ids": ["M003"]
+  }
+]

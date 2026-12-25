@@ -22,3 +22,48 @@ jobs:
           pip install -r requirements.txt
       - name: Run unit tests
         run: pytest -q
+
+  chat2find-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Download public Chat2Find sample
+        run: |
+          mkdir -p data/external/chat2find
+          curl --fail --location --retry 3 --retry-delay 2 \
+            "https://huggingface.co/datasets/Chat2Find/Chat2Find-Instruct-Reasoning-Sample/resolve/main/reasoning_instruct_sample_5k.jsonl" \
+            --output data/external/chat2find/reasoning_instruct_sample_5k.jsonl
+          echo "0dd56f52dc1e8578b06206460fe0a96676b42520988223f1d86eb513a3cff855  data/external/chat2find/reasoning_instruct_sample_5k.jsonl" | sha256sum --check
+      - name: Run structural and language audit
+        run: |
+          python -m scripts.audit_chat2find \
+            --input data/external/chat2find/reasoning_instruct_sample_5k.jsonl \
+            --output outputs/chat2find_audit.json \
+            --manual-sample-output outputs/chat2find_manual_review_sample.jsonl \
+            --per-label-sample 8 --seed 42
+      - name: Publish aggregate report in workflow summary
+        run: |
+          {
+            echo '## Chat2Find public-sample audit'
+            echo
+            echo 'Only aggregate counts are published here. Raw conversations and manual-review excerpts are not uploaded.'
+            echo
+            echo '~~~json'
+            cat outputs/chat2find_audit.json
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload aggregate audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: chat2find-audit-summary
+          path: outputs/chat2find_audit.json
+          if-no-files-found: error
+          retention-days: 14

@@ -3,16 +3,22 @@
     "query_id": "Q001",
     "user_id": "U001",
     "query": "What coffee would you recommend?",
-    "language": "english",
+    "language": "en",
+    "script": "latin",
     "session_id": "S004",
+    "query_timestamp": "2026-01-04T10:00:00+00:00",
+    "query_type": "mixed_language_sources",
     "relevant_memory_ids": ["M001", "M002"]
   },
   {
     "query_id": "Q002",
     "user_id": "U001",
     "query": "Enakku next trip ku enga suggest pannuva?",
-    "language": "tanglish",
+    "language": "ta-en",
+    "script": "latin",
     "session_id": "S005",
+    "query_timestamp": "2026-01-05T10:00:00+00:00",
+    "query_type": "cross_language",
     "relevant_memory_ids": ["M003"]
   }
 ]

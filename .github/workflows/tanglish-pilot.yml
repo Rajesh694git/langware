@@ -1,0 +1,65 @@
+name: Tanglish cross-lingual retrieval pilot
+
+on:
+  pull_request:
+    paths:
+      - "src/retrieval/language_aware_retriever.py"
+      - "src/experiments/run_baselines.py"
+      - "data/evaluation/tanglish_pilot/**"
+      - "docs/tanglish_pilot_protocol.md"
+      - "tests/test_language_aware_retriever.py"
+      - ".github/workflows/tanglish-pilot.yml"
+      - "requirements.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tanglish-pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      TOKENIZERS_PARALLELISM: "false"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Validate pilot data and run tests
+        run: |
+          python - <<'PY'
+          from src.data.dataset_loader import load_memories, load_queries, validate_query_memory_references
+          memories = load_memories("data/evaluation/tanglish_pilot/memories.json")
+          queries = load_queries("data/evaluation/tanglish_pilot/queries.json")
+          validate_query_memory_references(queries, memories)
+          assert len(memories) == 96
+          assert len(queries) == 32
+          print(f"Validated {len(memories)} memories and {len(queries)} queries")
+          PY
+          pytest -q
+      - name: Run retrieval comparison at K=1, 3 and 5
+        run: |
+          mkdir -p outputs/tanglish_pilot
+          for k in 1 3 5; do
+            python -m src.experiments.run_baselines \
+              --memories data/evaluation/tanglish_pilot/memories.json \
+              --queries data/evaluation/tanglish_pilot/queries.json \
+              --top-k "$k" \
+              --model intfloat/multilingual-e5-small \
+              --output "outputs/tanglish_pilot/results_k${k}.json"
+          done
+      - name: Upload pilot results
+        uses: actions/upload-artifact@v4
+        with:
+          name: tanglish-pilot-results
+          path: outputs/tanglish_pilot/*.json
+          if-no-files-found: error
+          retention-days: 30

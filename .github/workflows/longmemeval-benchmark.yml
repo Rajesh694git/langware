@@ -1,0 +1,70 @@
+name: LongMemEval-S retrieval benchmark
+
+on:
+  pull_request:
+    paths:
+      - "src/data/longmemeval_adapter.py"
+      - "src/experiments/run_baselines.py"
+      - "requirements.txt"
+      - ".github/workflows/longmemeval-benchmark.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  longmemeval-s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      TOKENIZERS_PARALLELISM: "false"
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Download official cleaned LongMemEval-S
+        run: |
+          mkdir -p benchmark-input
+          wget -O benchmark-input/longmemeval_s_cleaned.json \
+            https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned/resolve/main/longmemeval_s_cleaned.json
+          sha256sum benchmark-input/longmemeval_s_cleaned.json | tee benchmark-input/source.sha256
+      - name: Prepare benchmark
+        run: |
+          python -m src.data.longmemeval_adapter \
+            --input benchmark-input/longmemeval_s_cleaned.json \
+            --output-dir data/processed/longmemeval_s
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = Path("data/processed/longmemeval_s/manifest.json")
+          data = json.loads(manifest.read_text(encoding="utf-8"))
+          data["source_sha256"] = Path("benchmark-input/source.sha256").read_text().split()[0]
+          data["download_date_utc"] = __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()
+          manifest.write_text(json.dumps(data, indent=2), encoding="utf-8")
+          PY
+      - name: Run keyword and multilingual E5 baselines
+        run: |
+          python -m src.experiments.run_baselines \
+            --memories data/processed/longmemeval_s/memories.json \
+            --queries data/processed/longmemeval_s/queries.json \
+            --top-k 5 \
+            --model intfloat/multilingual-e5-small \
+            --output outputs/longmemeval_s_baselines.json
+      - name: Upload benchmark results
+        uses: actions/upload-artifact@v4
+        with:
+          name: longmemeval-s-baseline-results
+          path: |
+            outputs/longmemeval_s_baselines.json
+            data/processed/longmemeval_s/manifest.json
+            benchmark-input/source.sha256
+          if-no-files-found: error
+          retention-days: 30

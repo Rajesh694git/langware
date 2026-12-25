@@ -1,0 +1,44 @@
+{
+  "dataset_name": "Langware evaluation datasets",
+  "version": "0.2.0",
+  "status": "public_benchmark_adapter_implemented; benchmark_data_not_yet_downloaded_or_evaluated",
+  "primary_benchmark": {
+    "name": "LongMemEval-S",
+    "source": "https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned",
+    "official_repository": "https://github.com/xiaowu0162/LongMemEval",
+    "variant": "longmemeval_s_cleaned.json",
+    "expected_questions": 500,
+    "retrieval_unit": "conversation_session",
+    "ground_truth_field": "answer_session_ids",
+    "language": "English",
+    "adapter": "src.data.longmemeval_adapter",
+    "downloaded": false,
+    "evaluated": false,
+    "abstention_handling": "Retain empty-evidence questions with an abstention label; exclude them from retrieval ranking metrics and report separately."
+  },
+  "language_resources": [
+    {
+      "name": "TamilSentiMix",
+      "source": "https://archive.ics.uci.edu/dataset/845/tamilsentimix",
+      "role": "Tamil-English code-mixed language resource; not a memory benchmark",
+      "integration_status": "candidate_not_integrated"
+    },
+    {
+      "name": "DravidianCodeMix",
+      "source": "https://zenodo.org/records/4750858",
+      "role": "Dravidian-English code-mixing resource; not a memory benchmark",
+      "integration_status": "candidate_not_integrated"
+    }
+  ],
+  "synthetic_smoke_test": {
+    "is_research_evidence": false,
+    "memory_records": 3,
+    "evaluation_queries": 2
+  },
+  "research_caveats": [
+    "LongMemEval-S measures English conversational evidence-session retrieval.",
+    "It does not establish Tamil-English cross-lingual retrieval performance.",
+    "The adapter treats each question history as an isolated pseudo-user.",
+    "No benchmark metrics are available until the public file is downloaded and evaluated."
+  ]
+}

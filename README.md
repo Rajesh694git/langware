@@ -1,19 +1,21 @@
-# Language-Aware Long-Term Memory
+# Langware: Language-Aware Long-Term Memory
 
-Research prototype for evaluating language-aware retrieval of personalized memories in Tamil-English code-mixed conversational systems.
+Research prototype for language-aware retrieval of personalized memories in Tamil-English code-mixed conversational systems.
 
-## Research objective
+## Current implementation
 
-Compare:
-1. Keyword retrieval
-2. Conventional multilingual semantic retrieval
-3. Language-aware retrieval using semantic, language, contextual, and temporal signals
+- Validated structured memory records with normalized content and optional original source text/script metadata.
+- Evaluation-query validation with query timestamps, language, script, and retrieval-condition labels.
+- Cross-session relevance checks: same user, earlier timestamp, and different session.
+- Keyword-overlap retrieval baseline.
+- Multilingual E5 semantic retrieval with query/passage prefixes and normalized embeddings.
+- Exact cosine ranking with per-user memory isolation.
+- Shared experiment runner reporting macro Precision@K, Recall@K, F1, per-query rankings and question-type breakdowns.
+- LongMemEval-S public benchmark adapter mapping conversation sessions to retrievable memory units and answer-session evidence to relevance labels.
+- Dataset protocol, annotation guidelines and provenance manifest.
+- GitHub Actions workflow to run pytest on pushes and pull requests.
 
-The retrieval method is the primary experimental variable. Memory extraction and response generation should remain fixed across comparisons.
-
-## Current status
-
-This repository contains the initial project scaffold, a small synthetic smoke-test dataset, memory schema, dataset loader, baseline retrievers, metrics, and tests. The sample data is for pipeline validation only; it is **not** a research dataset and must not be used to claim experimental findings.
+The bundled examples are synthetic smoke-test data only. They are **not** a research dataset and cannot support research-quality conclusions.
 
 ## Setup
 
@@ -25,50 +27,75 @@ conda activate language_memory
 pip install -r requirements.txt
 ```
 
-For the first CPU-compatible run:
+## Synthetic smoke-test
 
 ```bash
-python -m src.experiments.run_baselines
 pytest -q
+python -m src.experiments.run_baselines
 ```
 
-FAISS and GPU-specific PyTorch configuration will be added after checking the target machine and selected embedding models. The initial semantic baseline uses Sentence Transformers and cosine similarity, which keeps the first experiment easy to inspect.
+## LongMemEval-S public benchmark
+
+Download the official cleaned LongMemEval-S JSON from:
+https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned
+
+For example:
+
+```bash
+wget -O longmemeval_s_cleaned.json https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned/resolve/main/longmemeval_s_cleaned.json
+```
+
+Do not commit the raw dataset to this repository. Keep it in an untracked local data directory and record the exact file SHA-256 and download date.
+
+Prepare the benchmark:
+
+```bash
+python -m src.data.longmemeval_adapter --input /path/to/longmemeval_s_cleaned.json --output-dir data/processed/longmemeval_s
+```
+
+Run the two retrieval baselines:
+
+```bash
+python -m src.experiments.run_baselines --memories data/processed/longmemeval_s/memories.json --queries data/processed/longmemeval_s/queries.json --top-k 5 --output outputs/longmemeval_s_baselines.json
+```
+
+See `docs/longmemeval_protocol.md` for benchmark scope, adapter assumptions, limitations and reporting rules.
+
+## Dataset protocol
+
+See:
+- `docs/dataset_protocol.md` for Tamil-English dataset design, split strategy, privacy, and provenance.
+- `docs/annotation_guidelines.md` for relevance annotation.
+- `data/evaluation/dataset_manifest.json` for dataset status and intended coverage.
+
+LongMemEval-S is an English conversation-session retrieval benchmark. It is a useful public baseline for long-term memory retrieval but does not, by itself, evaluate Tamil-English code-mixing or cross-script retrieval. Tamil-English datasets are language resources, not replacements for multi-session personal-memory histories.
+
+## Research integrity
+
+- Do not use synthetic smoke-test scores as research findings.
+- Do not claim LongMemEval results until the official data has been downloaded and evaluated.
+- Split by user for participant datasets; LongMemEval adapter isolates each question history as a pseudo-user.
+- Do not tune retrieval weights on the test set.
+- Record model revision, preprocessing, random seed, package versions, run date and hardware.
+- Treat language match as a candidate signal, not an assumption that same-language retrieval is always better.
+- Keep memory extraction fixed when comparing retrieval methods.
+- Verify dataset licence and attribution at the source before redistribution.
 
 ## Project layout
 
 ```text
 data/
-  raw/          # source conversations / memories
-  processed/    # normalized memory records
-  evaluation/   # queries and ground-truth relevant memory IDs
+  raw/          # synthetic examples; public raw benchmark stays untracked
+  processed/    # generated benchmark adapter output
+  evaluation/   # queries, relevance labels, and dataset manifest
+docs/           # dataset protocols and annotation guidelines
 src/
-  data/         # schema and dataset loading
-  embeddings/   # embedding model adapter
-  retrieval/    # keyword and semantic baselines
+  data/         # schema, loaders and public benchmark adapters
+  embeddings/   # multilingual embedding adapter
+  retrieval/    # lexical and semantic baselines
   evaluation/   # ranking metrics
   experiments/  # reproducible experiment entry points
 tests/
+.github/
+  workflows/
 ```
-
-## Data format
-
-Memory records are JSON objects with `memory_id`, `user_id`, `content`, `category`, `language`, `session_id`, `timestamp`, and optional `topic`.
-
-Evaluation records contain `query_id`, `user_id`, `query`, `language`, `session_id`, and `relevant_memory_ids`.
-
-## Research integrity notes
-
-- Keep train/development/test splits separate once a real dataset is assembled.
-- Avoid putting near-duplicate paraphrases of a test query in the embedding model prompt or memory content.
-- Record model name, model revision, preprocessing, random seed, and hardware for every run.
-- Do not tune scoring weights on the test set.
-- Treat language labels as metadata; do not assume that a language match is always beneficial. Cross-lingual retrieval is a target capability.
-- The initial sample is synthetic and only verifies that the code runs.
-
-## Next steps
-
-1. Confirm data schema and annotation guidelines.
-2. Build a documented Tamil-English evaluation set with session boundaries and relevance labels.
-3. Evaluate candidate multilingual embedding models on the same query-memory pairs.
-4. Add FAISS indexing and compare it with exact cosine ranking.
-5. Implement language-aware scoring and ablation experiments.

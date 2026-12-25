@@ -1,8 +1,6 @@
 name: LongMemEval-S retrieval benchmark
 
 on:
-  push:
-    branches: ["feature/**"]
   pull_request:
     paths:
       - "src/data/longmemeval_adapter.py"
@@ -10,6 +8,11 @@ on:
       - "requirements.txt"
       - ".github/workflows/longmemeval-benchmark.yml"
   workflow_dispatch:
+
+# Run one benchmark at a time for this PR/ref.
+concurrency:
+  group: longmemeval-s-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read

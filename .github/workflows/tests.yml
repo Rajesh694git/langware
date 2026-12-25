@@ -2,12 +2,18 @@ name: Python tests
 
 on:
   push:
-    branches: [main, "feature/**"]
+    branches: [main]
   pull_request:
+
+# Avoid duplicate runs for the same PR/ref when new commits arrive.
+concurrency:
+  group: python-tests-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   pytest:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@v4

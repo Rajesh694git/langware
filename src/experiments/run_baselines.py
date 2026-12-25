@@ -3,11 +3,7 @@ import json
 from pathlib import Path
 from statistics import mean
 
-from src.data.dataset_loader import (
-    load_memories,
-    load_queries,
-    validate_query_memory_references,
-)
+from src.data.dataset_loader import load_memories, load_queries, validate_query_memory_references
 from src.evaluation.metrics import precision_at_k, recall_at_k, f1_score
 from src.retrieval.keyword_retriever import KeywordRetriever
 from src.retrieval.semantic_retriever import SemanticRetriever
@@ -17,17 +13,19 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def evaluate_retriever(name, retriever, queries, memories, top_k):
     per_query = []
+    skipped_no_evidence = 0
     for query in queries:
-        user_memory_count = sum(
-            memory.user_id == query["user_id"] for memory in memories
-        )
+        relevant = set(query["relevant_memory_ids"])
+        # Empty gold sets are abstention cases, not valid retrieval-ranking cases.
+        if not relevant:
+            skipped_no_evidence += 1
+            continue
+        user_memory_count = sum(memory.user_id == query["user_id"] for memory in memories)
         k = min(top_k, user_memory_count)
         if k == 0:
             continue
-
         results = retriever.retrieve(query["query"], query["user_id"], top_k=k)
         ranked_ids = [memory_id for memory_id, _ in results]
-        relevant = set(query["relevant_memory_ids"])
         precision = precision_at_k(ranked_ids, relevant, k)
         recall = recall_at_k(ranked_ids, relevant, k)
         per_query.append({
@@ -40,9 +38,8 @@ def evaluate_retriever(name, retriever, queries, memories, top_k):
             "relevant_memory_ids": sorted(relevant),
             "k": k,
         })
-
     if not per_query:
-        raise ValueError(f"No evaluable queries for retriever: {name}")
+        raise ValueError(f"No evidence-bearing queries for retriever: {name}")
 
     by_type = {}
     for question_type in sorted({row["question_type"] for row in per_query}):
@@ -53,10 +50,10 @@ def evaluate_retriever(name, retriever, queries, memories, top_k):
             "macro_recall": mean(row["recall_at_k"] for row in rows),
             "macro_f1": mean(row["f1"] for row in rows),
         }
-
     return {
         "retriever": name,
         "query_count": len(per_query),
+        "skipped_no_evidence_count": skipped_no_evidence,
         "macro_precision": mean(row["precision_at_k"] for row in per_query),
         "macro_recall": mean(row["recall_at_k"] for row in per_query),
         "macro_f1": mean(row["f1"] for row in per_query),
@@ -66,9 +63,7 @@ def evaluate_retriever(name, retriever, queries, memories, top_k):
 
 
 def main():
-    parser = argparse.ArgumentParser(
-        description="Compare keyword and multilingual semantic retrieval."
-    )
+    parser = argparse.ArgumentParser(description="Compare keyword and multilingual semantic retrieval.")
     parser.add_argument("--top-k", type=int, default=5)
     parser.add_argument("--model", default="intfloat/multilingual-e5-small")
     parser.add_argument("--output", default="outputs/baseline_results.json")
@@ -81,14 +76,12 @@ def main():
     memories = load_memories(ROOT / args.memories)
     queries = load_queries(ROOT / args.queries)
     validate_query_memory_references(queries, memories)
-
     keyword = KeywordRetriever(memories)
     semantic = SemanticRetriever(memories, model_name=args.model)
     experiments = [
         evaluate_retriever("keyword", keyword, queries, memories, args.top_k),
         evaluate_retriever("semantic", semantic, queries, memories, args.top_k),
     ]
-
     result = {
         "model": args.model,
         "top_k": args.top_k,
@@ -103,15 +96,13 @@ def main():
     }
     output_path = ROOT / args.output
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(
-        json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8"
-    )
-
+    output_path.write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Memories: {len(memories)} | Queries: {len(queries)}")
     for item in experiments:
         print(
             f'{item["retriever"]:>8} | P={item["macro_precision"]:.3f} '
-            f'R={item["macro_recall"]:.3f} F1={item["macro_f1"]:.3f}'
+            f'R={item["macro_recall"]:.3f} F1={item["macro_f1"]:.3f} '
+            f'skipped_no_evidence={item["skipped_no_evidence_count"]}'
         )
     print(f"Detailed results: {output_path}")
 

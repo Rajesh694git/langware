@@ -39,6 +39,12 @@ python -m src.experiments.run_baselines
 Download the official cleaned LongMemEval-S JSON from:
 https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned
 
+For example:
+
+```bash
+wget -O longmemeval_s_cleaned.json https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned/resolve/main/longmemeval_s_cleaned.json
+```
+
 Do not commit the raw dataset to this repository. Keep it in an untracked local data directory and record the exact file SHA-256 and download date.
 
 Prepare the benchmark:

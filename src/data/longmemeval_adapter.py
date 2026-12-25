@@ -11,7 +11,7 @@ import argparse
 import json
 import re
 from collections import defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
@@ -79,6 +79,7 @@ def convert_records(records: list[dict[str, Any]]) -> tuple[list[dict], list[dic
         user_id = f"lme:{qid}"
         occurrence_counts: dict[str, int] = defaultdict(int)
         occurrences_by_session_id: dict[str, list[tuple[str, bool]]] = defaultdict(list)
+        session_timestamps: list[str] = []
 
         for session, sid, date_value in zip(sessions, session_ids, session_dates):
             if not isinstance(sid, str) or not sid:
@@ -97,6 +98,7 @@ def convert_records(records: list[dict[str, Any]]) -> tuple[list[dict], list[dic
             if not content:
                 continue
             timestamp = parse_timestamp(date_value, f"{qid}/{sid} haystack_date")
+            session_timestamps.append(timestamp)
             memories.append({
                 "memory_id": memory_id,
                 "user_id": user_id,
@@ -137,6 +139,17 @@ def convert_records(records: list[dict[str, Any]]) -> tuple[list[dict], list[dic
         query = item.get("question")
         if not isinstance(query, str) or not query.strip():
             raise ValueError(f"{qid}: question must be non-empty text")
+        benchmark_question_date = parse_timestamp(item.get("question_date"), f"{qid} question_date")
+        # LongMemEval question_date is temporal-reasoning metadata, not a strict
+        # history-availability boundary: the authors' generator can assign
+        # haystack timestamps independently on the same day. The full haystack
+        # is the retrieval corpus, so define the retrieval cutoff immediately
+        # after its latest timestamp and preserve question_date separately.
+        if session_timestamps:
+            latest_session_timestamp = max(datetime.fromisoformat(value) for value in session_timestamps)
+            retrieval_timestamp = (latest_session_timestamp + timedelta(microseconds=1)).isoformat()
+        else:
+            retrieval_timestamp = benchmark_question_date
         is_abstention = qid.endswith("_abs") or not evidence_ids
         queries.append({
             "query_id": qid,
@@ -145,7 +158,9 @@ def convert_records(records: list[dict[str, Any]]) -> tuple[list[dict], list[dic
             "language": "en",
             "script": "latin",
             "session_id": f"query:{qid}",
-            "query_timestamp": parse_timestamp(item.get("question_date"), f"{qid} question_date"),
+            "query_timestamp": retrieval_timestamp,
+            "benchmark_question_date": benchmark_question_date,
+            "retrieval_cutoff_policy": "latest_haystack_timestamp_plus_1us",
             "query_type": "abstention" if is_abstention else str(item.get("question_type", "unspecified")),
             "benchmark_question_type": str(item.get("question_type", "unspecified")),
             "is_abstention": is_abstention,
@@ -187,6 +202,7 @@ def main() -> None:
         "ground_truth": "answer_session_ids mapped to occurrence IDs; has_answer disambiguates duplicate IDs",
         "pseudo_user_strategy": "one isolated pseudo-user per question_id",
         "timestamp_normalization": "naive benchmark timestamps interpreted as UTC",
+        "retrieval_cutoff_policy": "query_timestamp is latest haystack timestamp plus one microsecond; original question_date is preserved separately because it is not a strict availability cutoff in the benchmark generator",
         "language": "English",
         "research_caveat": "This adapter evaluates evidence-session retrieval. It does not evaluate Tamil-English cross-lingual retrieval or fact extraction.",
     }

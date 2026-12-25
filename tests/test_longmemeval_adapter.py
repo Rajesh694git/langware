@@ -97,3 +97,14 @@ def test_ambiguous_duplicate_evidence_without_has_answer_marker_is_rejected():
     ]
     with pytest.raises(ValueError, match="ambiguous duplicate evidence"):
         convert_records([record])
+
+
+def test_retrieval_cutoff_includes_full_haystack_and_preserves_question_date():
+    record = sample_record()
+    record["question_date"] = "2024-04-02T10:00:00"
+    memories, queries = convert_records([record])
+
+    latest_memory_timestamp = max(memory["timestamp"] for memory in memories)
+    assert queries[0]["benchmark_question_date"] == "2024-04-02T10:00:00+00:00"
+    assert queries[0]["query_timestamp"] > latest_memory_timestamp
+    assert queries[0]["retrieval_cutoff_policy"] == "latest_haystack_timestamp_plus_1us"

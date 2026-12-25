@@ -29,6 +29,18 @@ def test_converts_sessions_and_evidence_to_existing_schema():
     assert queries[0]["relevant_memory_ids"] == ["q1::s1"]
     assert queries[0]["session_id"] == "query:q1"
     assert queries[0]["query_timestamp"].endswith("+00:00")
+    assert queries[0]["is_abstention"] is False
+
+
+def test_marks_abstention_and_preserves_empty_gold_set():
+    record = sample_record()
+    record["question_id"] = "q2_abs"
+    record["answer_session_ids"] = []
+    memories, queries = convert_records([record])
+    assert len(memories) == 2
+    assert queries[0]["query_type"] == "abstention"
+    assert queries[0]["is_abstention"] is True
+    assert queries[0]["relevant_memory_ids"] == []
 
 
 def test_rejects_misaligned_session_arrays():

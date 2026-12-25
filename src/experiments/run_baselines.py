@@ -32,15 +32,27 @@ def evaluate_retriever(name, retriever, queries, memories, top_k):
         recall = recall_at_k(ranked_ids, relevant, k)
         per_query.append({
             "query_id": query["query_id"],
+            "question_type": query["query_type"],
             "precision_at_k": precision,
             "recall_at_k": recall,
             "f1": f1_score(precision, recall),
             "ranked_memory_ids": ranked_ids,
+            "relevant_memory_ids": sorted(relevant),
             "k": k,
         })
 
     if not per_query:
         raise ValueError(f"No evaluable queries for retriever: {name}")
+
+    by_type = {}
+    for question_type in sorted({row["question_type"] for row in per_query}):
+        rows = [row for row in per_query if row["question_type"] == question_type]
+        by_type[question_type] = {
+            "query_count": len(rows),
+            "macro_precision": mean(row["precision_at_k"] for row in rows),
+            "macro_recall": mean(row["recall_at_k"] for row in rows),
+            "macro_f1": mean(row["f1"] for row in rows),
+        }
 
     return {
         "retriever": name,
@@ -48,6 +60,7 @@ def evaluate_retriever(name, retriever, queries, memories, top_k):
         "macro_precision": mean(row["precision_at_k"] for row in per_query),
         "macro_recall": mean(row["recall_at_k"] for row in per_query),
         "macro_f1": mean(row["f1"] for row in per_query),
+        "by_question_type": by_type,
         "per_query": per_query,
     }
 
@@ -59,12 +72,14 @@ def main():
     parser.add_argument("--top-k", type=int, default=5)
     parser.add_argument("--model", default="intfloat/multilingual-e5-small")
     parser.add_argument("--output", default="outputs/baseline_results.json")
+    parser.add_argument("--memories", default="data/raw/memories.json")
+    parser.add_argument("--queries", default="data/evaluation/queries.json")
     args = parser.parse_args()
     if args.top_k <= 0:
         parser.error("--top-k must be positive")
 
-    memories = load_memories(ROOT / "data/raw/memories.json")
-    queries = load_queries(ROOT / "data/evaluation/queries.json")
+    memories = load_memories(ROOT / args.memories)
+    queries = load_queries(ROOT / args.queries)
     validate_query_memory_references(queries, memories)
 
     keyword = KeywordRetriever(memories)
@@ -77,7 +92,13 @@ def main():
     result = {
         "model": args.model,
         "top_k": args.top_k,
-        "dataset_note": "Synthetic smoke-test data; not research evidence.",
+        "memory_count": len(memories),
+        "query_count": len(queries),
+        "dataset_note": (
+            "Synthetic smoke-test data; not research evidence."
+            if "synthetic" in str(args.memories)
+            else "Use the dataset manifest to establish source and evaluation scope."
+        ),
         "experiments": experiments,
     }
     output_path = ROOT / args.output
@@ -86,7 +107,7 @@ def main():
         json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8"
     )
 
-    print("Synthetic smoke-test data only; do not report as research results.")
+    print(f"Memories: {len(memories)} | Queries: {len(queries)}")
     for item in experiments:
         print(
             f'{item["retriever"]:>8} | P={item["macro_precision"]:.3f} '

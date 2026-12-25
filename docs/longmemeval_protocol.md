@@ -13,7 +13,9 @@ Run:
 ```bash
 python -m src.data.longmemeval_adapter --input /path/to/longmemeval_s_cleaned.json --output-dir data/processed/longmemeval_s
 ```
-The adapter maps each conversation session to one retrievable memory and maps `answer_session_ids` to relevant memory IDs. It preserves question type, expected answer, source-dataset label, session timestamps and original session text.
+The adapter maps each conversation-session occurrence to one retrievable memory and maps `answer_session_ids` to relevant memory IDs. The released S split contains a small number of repeated session IDs (reported by other benchmark implementations as repeated sessions with the same turns and a later timestamp). The adapter preserves every occurrence under a deterministic unique ID (for example, `question_id::session_id~2`) rather than silently dropping one.
+
+When a session ID is repeated, the adapter uses the turn-level `has_answer: true` marker to identify the evidence-bearing occurrence. If the repeated evidence ID cannot be disambiguated by that marker, conversion fails explicitly rather than assigning a potentially incorrect relevance label. Unique evidence IDs without a duplicate continue to map directly. The adapter preserves question type, expected answer, source-dataset label, session timestamps and original session text.
 
 ## Important construct-validity limitation
 LongMemEval is an English long-term conversational-memory benchmark. The adapted experiment is a **session-level evidence retrieval** experiment. It does not by itself test Tamil-English code-mixing, transliteration, language-aware retrieval, user-specific fact extraction, or personalization accuracy. The benchmark provides a separate history per question; therefore the adapter uses one isolated pseudo-user per question ID to prevent unrelated histories from being mixed. These pseudo-users must not be interpreted as persistent real participants.

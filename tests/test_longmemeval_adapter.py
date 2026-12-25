@@ -53,10 +53,47 @@ def test_rejects_misaligned_session_arrays():
 def test_rejects_missing_evidence_session():
     record = sample_record()
     record["answer_session_ids"] = ["missing"]
-    with pytest.raises(ValueError, match="evidence sessions missing"):
+    with pytest.raises(ValueError, match="missing or empty"):
         convert_records([record])
 
 
 def test_rejects_duplicate_question_ids():
     with pytest.raises(ValueError, match="Duplicate question_id"):
         convert_records([sample_record(), sample_record()])
+
+
+def test_duplicate_session_ids_get_distinct_ids_and_gold_uses_has_answer():
+    record = sample_record()
+    record["haystack_session_ids"] = ["s1", "s1", "s2"]
+    record["haystack_dates"] = [
+        "2024-04-01T09:00:00",
+        "2024-04-03T09:00:00",
+        "2024-04-05T09:00:00",
+    ]
+    record["haystack_sessions"] = [
+        [{"role": "user", "content": "I like coffee.", "has_answer": True}],
+        [{"role": "user", "content": "I like coffee."}],
+        [{"role": "assistant", "content": "You mentioned coffee."}],
+    ]
+
+    memories, queries = convert_records([record])
+
+    assert [m["memory_id"] for m in memories] == [
+        "q1::s1", "q1::s1~2", "q1::s2"
+    ]
+    assert queries[0]["relevant_memory_ids"] == ["q1::s1"]
+
+
+def test_ambiguous_duplicate_evidence_without_has_answer_marker_is_rejected():
+    record = sample_record()
+    record["haystack_session_ids"] = ["s1", "s1"]
+    record["haystack_dates"] = [
+        "2024-04-01T09:00:00",
+        "2024-04-03T09:00:00",
+    ]
+    record["haystack_sessions"] = [
+        [{"role": "user", "content": "I like coffee."}],
+        [{"role": "user", "content": "I like coffee."}],
+    ]
+    with pytest.raises(ValueError, match="ambiguous duplicate evidence"):
+        convert_records([record])

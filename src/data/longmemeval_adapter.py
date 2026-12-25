@@ -2,13 +2,15 @@
 
 Each benchmark question is treated as an isolated pseudo-user because the
 benchmark supplies a separate history per question, not persistent identities
-shared across questions. One conversation session becomes one retrievable
-memory unit. This adapter evaluates evidence-session retrieval, not fact-level
-memory extraction.
+shared across questions. One conversation-session occurrence becomes one
+retrievable memory unit. Repeated session IDs are retained as distinct
+occurrences with deterministic suffixes; answer-bearing occurrences are
+disambiguated using the benchmark's turn-level has_answer marker.
 """
 import argparse
 import json
 import re
+from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -24,7 +26,7 @@ def parse_timestamp(value: Any, field: str) -> str:
         parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
     except ValueError:
         # The released benchmark also contains human-readable date strings.
-        cleaned = re.sub(r"\s*\([^)]*\)", "", text)
+        cleaned = re.sub(r"\\s*\\([^)]*\\)", "", text)
         parsed = date_parser.parse(cleaned)
     # The benchmark timestamps do not consistently carry a timezone.
     # Treat naive values as UTC solely for deterministic chronological ordering.
@@ -46,7 +48,7 @@ def session_text(session: Any, question_id: str, session_id: str) -> str:
             raise ValueError(f"{question_id}/{session_id}: turn content must be text")
         if content.strip():
             lines.append(f"{role}: {content.strip()}")
-    return "\n".join(lines).strip()
+    return "\\n".join(lines).strip()
 
 
 def convert_records(records: list[dict[str, Any]]) -> tuple[list[dict], list[dict]]:
@@ -75,13 +77,22 @@ def convert_records(records: list[dict[str, Any]]) -> tuple[list[dict], list[dic
         # Per-question pseudo-user isolation avoids mixing separate benchmark
         # histories that do not represent one shared real-world user.
         user_id = f"lme:{qid}"
-        id_map = {}
+        occurrence_counts: dict[str, int] = defaultdict(int)
+        occurrences_by_session_id: dict[str, list[tuple[str, bool]]] = defaultdict(list)
+
         for session, sid, date_value in zip(sessions, session_ids, session_dates):
             if not isinstance(sid, str) or not sid:
                 raise ValueError(f"{qid}: session IDs must be non-empty strings")
-            memory_id = f"{qid}::{sid}"
-            if memory_id in id_map.values():
-                raise ValueError(f"{qid}: duplicate session ID {sid}")
+            occurrence_counts[sid] += 1
+            occurrence = occurrence_counts[sid]
+            memory_id = f"{qid}::{sid}" if occurrence == 1 else f"{qid}::{sid}~{occurrence}"
+
+            if not isinstance(session, list):
+                raise ValueError(f"{qid}/{sid}: session must be a list")
+            has_answer = any(
+                isinstance(turn, dict) and turn.get("has_answer") is True
+                for turn in session
+            )
             content = session_text(session, qid, sid)
             if not content:
                 continue
@@ -99,11 +110,29 @@ def convert_records(records: list[dict[str, Any]]) -> tuple[list[dict], list[dic
                 "script": "latin",
                 "source_dataset": "LongMemEval-S",
             })
-            id_map[sid] = memory_id
+            occurrences_by_session_id[sid].append((memory_id, has_answer))
 
-        unknown_evidence = [sid for sid in evidence_ids if sid not in id_map]
-        if unknown_evidence:
-            raise ValueError(f"{qid}: evidence sessions missing or empty: {unknown_evidence}")
+        # Use answer_session_ids as the session-level gold set. When a session
+        # ID occurs more than once, has_answer identifies the exact occurrence.
+        # If the repeated ID has no unique turn-level marker, fail loudly rather
+        # than silently assigning ambiguous relevance labels.
+        relevant_memory_ids = []
+        for sid in evidence_ids:
+            if not isinstance(sid, str) or not sid:
+                raise ValueError(f"{qid}: evidence session IDs must be non-empty strings")
+            occurrences = occurrences_by_session_id.get(sid, [])
+            if not occurrences:
+                raise ValueError(f"{qid}: evidence session missing or empty: {sid}")
+            marked = [memory_id for memory_id, has_answer in occurrences if has_answer]
+            if marked:
+                relevant_memory_ids.extend(marked)
+            elif len(occurrences) == 1:
+                relevant_memory_ids.append(occurrences[0][0])
+            else:
+                raise ValueError(
+                    f"{qid}: ambiguous duplicate evidence session ID {sid}; "
+                    "no unique has_answer occurrence is marked"
+                )
 
         query = item.get("question")
         if not isinstance(query, str) or not query.strip():
@@ -120,7 +149,7 @@ def convert_records(records: list[dict[str, Any]]) -> tuple[list[dict], list[dic
             "query_type": "abstention" if is_abstention else str(item.get("question_type", "unspecified")),
             "benchmark_question_type": str(item.get("question_type", "unspecified")),
             "is_abstention": is_abstention,
-            "relevant_memory_ids": [id_map[sid] for sid in evidence_ids],
+            "relevant_memory_ids": sorted(set(relevant_memory_ids)),
             "expected_answer": item.get("answer"),
             "source_dataset": "LongMemEval-S",
         })
@@ -154,8 +183,8 @@ def main() -> None:
         "source_file": source.name,
         "questions": len(queries),
         "non_empty_sessions": len(memories),
-        "retrieval_unit": "conversation session",
-        "ground_truth": "answer_session_ids mapped to session-level memory IDs",
+        "retrieval_unit": "conversation session occurrence",
+        "ground_truth": "answer_session_ids mapped to occurrence IDs; has_answer disambiguates duplicate IDs",
         "pseudo_user_strategy": "one isolated pseudo-user per question_id",
         "timestamp_normalization": "naive benchmark timestamps interpreted as UTC",
         "language": "English",

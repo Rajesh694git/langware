@@ -24,7 +24,7 @@ class FakeEmbeddingModel:
         return np.asarray([[1.0, 0.0] for _ in texts])
 
 
-def make_memory(memory_id, user_id, content):
+def make_memory(memory_id, user_id, content, timestamp=None):
     return Memory(
         memory_id=memory_id,
         user_id=user_id,
@@ -32,7 +32,7 @@ def make_memory(memory_id, user_id, content):
         category="preference",
         language="english",
         session_id="S1",
-        timestamp=datetime(2026, 1, 1, tzinfo=timezone.utc),
+        timestamp=timestamp or datetime(2026, 1, 1, tzinfo=timezone.utc),
     )
 
 
@@ -75,3 +75,24 @@ def test_semantic_retriever_rejects_invalid_top_k():
 def test_semantic_retriever_rejects_empty_memories():
     with pytest.raises(ValueError, match="at least one memory"):
         SemanticRetriever([], embedding_model=FakeEmbeddingModel())
+
+
+def test_semantic_retriever_excludes_memories_at_or_after_query_time():
+    query_time = datetime(2026, 1, 10, tzinfo=timezone.utc)
+    memories = [
+        make_memory("OLD", "U1", "old preference", datetime(2026, 1, 1, tzinfo=timezone.utc)),
+        make_memory("FUTURE", "U1", "future preference", datetime(2026, 1, 11, tzinfo=timezone.utc)),
+        make_memory("SAME", "U1", "same time preference", query_time),
+    ]
+    retriever = SemanticRetriever(memories, embedding_model=FakeEmbeddingModel())
+    results = retriever.retrieve("preference", "U1", top_k=5, before_timestamp=query_time)
+    assert [item[0] for item in results] == ["OLD"]
+
+
+def test_semantic_retriever_rejects_naive_query_cutoff():
+    retriever = SemanticRetriever(
+        [make_memory("M1", "U1", "likes tea")],
+        embedding_model=FakeEmbeddingModel(),
+    )
+    with pytest.raises(ValueError, match="timezone-aware"):
+        retriever.retrieve("tea", "U1", before_timestamp=datetime(2026, 1, 2))

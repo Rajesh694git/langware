@@ -1,0 +1,15 @@
+{
+  "dataset_name": "tanglish_cross_lingual_retrieval_pilot",
+  "version": "0.1",
+  "synthetic": true,
+  "query_count": 32,
+  "memory_count": 96,
+  "conditions": {
+    "tanglish_memory_to_english_query": 8,
+    "tamil_script_memory_to_english_query": 8,
+    "english_memory_to_tanglish_query": 8,
+    "english_memory_to_tamil_script_query": 8
+  },
+  "ground_truth": "one relevant memory per query; human-authored synthetic labels",
+  "limitations": "Not naturalistic, not externally validated, not suitable for population-level claims."
+}

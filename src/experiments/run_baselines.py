@@ -21,11 +21,16 @@ def evaluate_retriever(name, retriever, queries, memories, top_k):
         if not relevant:
             skipped_no_evidence += 1
             continue
-        user_memory_count = sum(memory.user_id == query["user_id"] for memory in memories)
-        k = min(top_k, user_memory_count)
+        query_timestamp = datetime.fromisoformat(query["query_timestamp"].replace("Z", "+00:00"))
+        # Precision@K must use the number of candidates actually eligible at
+        # query time, not future sessions that the retriever will exclude.
+        eligible_memory_count = sum(
+            memory.user_id == query["user_id"] and memory.timestamp < query_timestamp
+            for memory in memories
+        )
+        k = min(top_k, eligible_memory_count)
         if k == 0:
             continue
-        query_timestamp = datetime.fromisoformat(query["query_timestamp"].replace("Z", "+00:00"))
         results = retriever.retrieve(
             query["query"], query["user_id"], top_k=k,
             before_timestamp=query_timestamp,

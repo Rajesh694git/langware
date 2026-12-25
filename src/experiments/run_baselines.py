@@ -1,5 +1,6 @@
 import argparse
 import json
+from datetime import datetime
 from pathlib import Path
 from statistics import mean
 
@@ -24,7 +25,11 @@ def evaluate_retriever(name, retriever, queries, memories, top_k):
         k = min(top_k, user_memory_count)
         if k == 0:
             continue
-        results = retriever.retrieve(query["query"], query["user_id"], top_k=k)
+        query_timestamp = datetime.fromisoformat(query["query_timestamp"].replace("Z", "+00:00"))
+        results = retriever.retrieve(
+            query["query"], query["user_id"], top_k=k,
+            before_timestamp=query_timestamp,
+        )
         ranked_ids = [memory_id for memory_id, _ in results]
         precision = precision_at_k(ranked_ids, relevant, k)
         recall = recall_at_k(ranked_ids, relevant, k)

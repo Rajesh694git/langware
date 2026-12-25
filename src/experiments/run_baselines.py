@@ -8,6 +8,7 @@ from src.data.dataset_loader import load_memories, load_queries, validate_query_
 from src.evaluation.metrics import precision_at_k, recall_at_k, f1_score
 from src.retrieval.keyword_retriever import KeywordRetriever
 from src.retrieval.semantic_retriever import SemanticRetriever
+from src.retrieval.language_aware_retriever import LanguageAwareSemanticRetriever
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -17,13 +18,10 @@ def evaluate_retriever(name, retriever, queries, memories, top_k):
     skipped_no_evidence = 0
     for query in queries:
         relevant = set(query["relevant_memory_ids"])
-        # Empty gold sets are abstention cases, not valid retrieval-ranking cases.
         if not relevant:
             skipped_no_evidence += 1
             continue
         query_timestamp = datetime.fromisoformat(query["query_timestamp"].replace("Z", "+00:00"))
-        # Precision@K must use the number of candidates actually eligible at
-        # query time, not future sessions that the retriever will exclude.
         eligible_memory_count = sum(
             memory.user_id == query["user_id"] and memory.timestamp < query_timestamp
             for memory in memories
@@ -31,9 +29,15 @@ def evaluate_retriever(name, retriever, queries, memories, top_k):
         k = min(top_k, eligible_memory_count)
         if k == 0:
             continue
+        kwargs = {}
+        if name == "metadata_conditioned_semantic":
+            kwargs = {
+                "query_language": query["language"],
+                "query_script": query["script"],
+            }
         results = retriever.retrieve(
             query["query"], query["user_id"], top_k=k,
-            before_timestamp=query_timestamp,
+            before_timestamp=query_timestamp, **kwargs
         )
         ranked_ids = [memory_id for memory_id, _ in results]
         precision = precision_at_k(ranked_ids, relevant, k)
@@ -73,7 +77,7 @@ def evaluate_retriever(name, retriever, queries, memories, top_k):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Compare keyword and multilingual semantic retrieval.")
+    parser = argparse.ArgumentParser(description="Compare keyword, multilingual semantic and metadata-conditioned retrieval.")
     parser.add_argument("--top-k", type=int, default=5)
     parser.add_argument("--model", default="intfloat/multilingual-e5-small")
     parser.add_argument("--output", default="outputs/baseline_results.json")
@@ -86,11 +90,10 @@ def main():
     memories = load_memories(ROOT / args.memories)
     queries = load_queries(ROOT / args.queries)
     validate_query_memory_references(queries, memories)
-    keyword = KeywordRetriever(memories)
-    semantic = SemanticRetriever(memories, model_name=args.model)
     experiments = [
-        evaluate_retriever("keyword", keyword, queries, memories, args.top_k),
-        evaluate_retriever("semantic", semantic, queries, memories, args.top_k),
+        evaluate_retriever("keyword", KeywordRetriever(memories), queries, memories, args.top_k),
+        evaluate_retriever("semantic", SemanticRetriever(memories, model_name=args.model), queries, memories, args.top_k),
+        evaluate_retriever("metadata_conditioned_semantic", LanguageAwareSemanticRetriever(memories, model_name=args.model), queries, memories, args.top_k),
     ]
     result = {
         "model": args.model,
@@ -98,8 +101,8 @@ def main():
         "memory_count": len(memories),
         "query_count": len(queries),
         "dataset_note": (
-            "Synthetic smoke-test data; not research evidence."
-            if "synthetic" in str(args.memories)
+            "Human-authored synthetic pilot; exploratory only, not research evidence."
+            if "tanglish_pilot" in str(args.memories)
             else "Use the dataset manifest to establish source and evaluation scope."
         ),
         "experiments": experiments,
@@ -110,9 +113,8 @@ def main():
     print(f"Memories: {len(memories)} | Queries: {len(queries)}")
     for item in experiments:
         print(
-            f'{item["retriever"]:>8} | P={item["macro_precision"]:.3f} '
-            f'R={item["macro_recall"]:.3f} F1={item["macro_f1"]:.3f} '
-            f'skipped_no_evidence={item["skipped_no_evidence_count"]}'
+            f'{item["retriever"]:>30} | P={item["macro_precision"]:.3f} '
+            f'R={item["macro_recall"]:.3f} F1={item["macro_f1"]:.3f}'
         )
     print(f"Detailed results: {output_path}")
 

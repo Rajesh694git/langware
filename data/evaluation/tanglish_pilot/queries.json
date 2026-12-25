@@ -1,0 +1,674 @@
+[
+  {
+    "query_id": "q_01_1",
+    "user_id": "pilot_user_01_1",
+    "query": "Which city do I prefer working in?",
+    "language": "en",
+    "script": "latin",
+    "session_id": "pilot_user_01_1_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "tanglish_memory_to_english_query",
+    "relevant_memory_ids": [
+      "mem_01_1_target"
+    ],
+    "annotation": {
+      "expected_answer": "Chennai",
+      "fact_category": "preferred_city",
+      "memory_language": "ta-Latn",
+      "query_language": "en",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_01_2",
+    "user_id": "pilot_user_01_2",
+    "query": "Which city do I prefer working in?",
+    "language": "en",
+    "script": "latin",
+    "session_id": "pilot_user_01_2_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "tamil_script_memory_to_english_query",
+    "relevant_memory_ids": [
+      "mem_01_2_target"
+    ],
+    "annotation": {
+      "expected_answer": "Chennai",
+      "fact_category": "preferred_city",
+      "memory_language": "ta",
+      "query_language": "en",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_01_3",
+    "user_id": "pilot_user_01_3",
+    "query": "Naan endha city-la work panna virumburen?",
+    "language": "ta-Latn",
+    "script": "latin",
+    "session_id": "pilot_user_01_3_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "english_memory_to_tanglish_query",
+    "relevant_memory_ids": [
+      "mem_01_3_target"
+    ],
+    "annotation": {
+      "expected_answer": "Chennai",
+      "fact_category": "preferred_city",
+      "memory_language": "en",
+      "query_language": "ta-Latn",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_01_4",
+    "user_id": "pilot_user_01_4",
+    "query": "நான் எந்த நகரத்தில் வேலை செய்ய விரும்புகிறேன்?",
+    "language": "ta",
+    "script": "tamil",
+    "session_id": "pilot_user_01_4_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "english_memory_to_tamil_script_query",
+    "relevant_memory_ids": [
+      "mem_01_4_target"
+    ],
+    "annotation": {
+      "expected_answer": "Chennai",
+      "fact_category": "preferred_city",
+      "memory_language": "en",
+      "query_language": "ta",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_02_1",
+    "user_id": "pilot_user_02_1",
+    "query": "What kind of food do I prefer?",
+    "language": "en",
+    "script": "latin",
+    "session_id": "pilot_user_02_1_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "tanglish_memory_to_english_query",
+    "relevant_memory_ids": [
+      "mem_02_1_target"
+    ],
+    "annotation": {
+      "expected_answer": "vegetarian food",
+      "fact_category": "food_preference",
+      "memory_language": "ta-Latn",
+      "query_language": "en",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_02_2",
+    "user_id": "pilot_user_02_2",
+    "query": "What kind of food do I prefer?",
+    "language": "en",
+    "script": "latin",
+    "session_id": "pilot_user_02_2_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "tamil_script_memory_to_english_query",
+    "relevant_memory_ids": [
+      "mem_02_2_target"
+    ],
+    "annotation": {
+      "expected_answer": "vegetarian food",
+      "fact_category": "food_preference",
+      "memory_language": "ta",
+      "query_language": "en",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_02_3",
+    "user_id": "pilot_user_02_3",
+    "query": "Enakku enna saapadu pudikkum?",
+    "language": "ta-Latn",
+    "script": "latin",
+    "session_id": "pilot_user_02_3_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "english_memory_to_tanglish_query",
+    "relevant_memory_ids": [
+      "mem_02_3_target"
+    ],
+    "annotation": {
+      "expected_answer": "vegetarian food",
+      "fact_category": "food_preference",
+      "memory_language": "en",
+      "query_language": "ta-Latn",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_02_4",
+    "user_id": "pilot_user_02_4",
+    "query": "எனக்கு என்ன உணவு பிடிக்கும்?",
+    "language": "ta",
+    "script": "tamil",
+    "session_id": "pilot_user_02_4_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "english_memory_to_tamil_script_query",
+    "relevant_memory_ids": [
+      "mem_02_4_target"
+    ],
+    "annotation": {
+      "expected_answer": "vegetarian food",
+      "fact_category": "food_preference",
+      "memory_language": "en",
+      "query_language": "ta",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_03_1",
+    "user_id": "pilot_user_03_1",
+    "query": "What work arrangement do I prefer?",
+    "language": "en",
+    "script": "latin",
+    "session_id": "pilot_user_03_1_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "tanglish_memory_to_english_query",
+    "relevant_memory_ids": [
+      "mem_03_1_target"
+    ],
+    "annotation": {
+      "expected_answer": "working from home",
+      "fact_category": "work_mode",
+      "memory_language": "ta-Latn",
+      "query_language": "en",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_03_2",
+    "user_id": "pilot_user_03_2",
+    "query": "What work arrangement do I prefer?",
+    "language": "en",
+    "script": "latin",
+    "session_id": "pilot_user_03_2_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "tamil_script_memory_to_english_query",
+    "relevant_memory_ids": [
+      "mem_03_2_target"
+    ],
+    "annotation": {
+      "expected_answer": "working from home",
+      "fact_category": "work_mode",
+      "memory_language": "ta",
+      "query_language": "en",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_03_3",
+    "user_id": "pilot_user_03_3",
+    "query": "Enakku eppadi work panna pudikkum?",
+    "language": "ta-Latn",
+    "script": "latin",
+    "session_id": "pilot_user_03_3_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "english_memory_to_tanglish_query",
+    "relevant_memory_ids": [
+      "mem_03_3_target"
+    ],
+    "annotation": {
+      "expected_answer": "working from home",
+      "fact_category": "work_mode",
+      "memory_language": "en",
+      "query_language": "ta-Latn",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_03_4",
+    "user_id": "pilot_user_03_4",
+    "query": "எனக்கு எப்படி வேலை செய்யப் பிடிக்கும்?",
+    "language": "ta",
+    "script": "tamil",
+    "session_id": "pilot_user_03_4_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "english_memory_to_tamil_script_query",
+    "relevant_memory_ids": [
+      "mem_03_4_target"
+    ],
+    "annotation": {
+      "expected_answer": "working from home",
+      "fact_category": "work_mode",
+      "memory_language": "en",
+      "query_language": "ta",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_04_1",
+    "user_id": "pilot_user_04_1",
+    "query": "Which programming language am I learning?",
+    "language": "en",
+    "script": "latin",
+    "session_id": "pilot_user_04_1_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "tanglish_memory_to_english_query",
+    "relevant_memory_ids": [
+      "mem_04_1_target"
+    ],
+    "annotation": {
+      "expected_answer": "Go",
+      "fact_category": "programming_language",
+      "memory_language": "ta-Latn",
+      "query_language": "en",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_04_2",
+    "user_id": "pilot_user_04_2",
+    "query": "Which programming language am I learning?",
+    "language": "en",
+    "script": "latin",
+    "session_id": "pilot_user_04_2_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "tamil_script_memory_to_english_query",
+    "relevant_memory_ids": [
+      "mem_04_2_target"
+    ],
+    "annotation": {
+      "expected_answer": "Go",
+      "fact_category": "programming_language",
+      "memory_language": "ta",
+      "query_language": "en",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_04_3",
+    "user_id": "pilot_user_04_3",
+    "query": "Naan endha programming language kathukittu irukken?",
+    "language": "ta-Latn",
+    "script": "latin",
+    "session_id": "pilot_user_04_3_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "english_memory_to_tanglish_query",
+    "relevant_memory_ids": [
+      "mem_04_3_target"
+    ],
+    "annotation": {
+      "expected_answer": "Go",
+      "fact_category": "programming_language",
+      "memory_language": "en",
+      "query_language": "ta-Latn",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_04_4",
+    "user_id": "pilot_user_04_4",
+    "query": "நான் எந்த நிரலாக்க மொழியைக் கற்றுக்கொண்டு இருக்கிறேன்?",
+    "language": "ta",
+    "script": "tamil",
+    "session_id": "pilot_user_04_4_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "english_memory_to_tamil_script_query",
+    "relevant_memory_ids": [
+      "mem_04_4_target"
+    ],
+    "annotation": {
+      "expected_answer": "Go",
+      "fact_category": "programming_language",
+      "memory_language": "en",
+      "query_language": "ta",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_05_1",
+    "user_id": "pilot_user_05_1",
+    "query": "Which country do I want to visit?",
+    "language": "en",
+    "script": "latin",
+    "session_id": "pilot_user_05_1_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "tanglish_memory_to_english_query",
+    "relevant_memory_ids": [
+      "mem_05_1_target"
+    ],
+    "annotation": {
+      "expected_answer": "Japan",
+      "fact_category": "travel_destination",
+      "memory_language": "ta-Latn",
+      "query_language": "en",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_05_2",
+    "user_id": "pilot_user_05_2",
+    "query": "Which country do I want to visit?",
+    "language": "en",
+    "script": "latin",
+    "session_id": "pilot_user_05_2_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "tamil_script_memory_to_english_query",
+    "relevant_memory_ids": [
+      "mem_05_2_target"
+    ],
+    "annotation": {
+      "expected_answer": "Japan",
+      "fact_category": "travel_destination",
+      "memory_language": "ta",
+      "query_language": "en",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_05_3",
+    "user_id": "pilot_user_05_3",
+    "query": "Naan endha country-ku poga aasai paduren?",
+    "language": "ta-Latn",
+    "script": "latin",
+    "session_id": "pilot_user_05_3_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "english_memory_to_tanglish_query",
+    "relevant_memory_ids": [
+      "mem_05_3_target"
+    ],
+    "annotation": {
+      "expected_answer": "Japan",
+      "fact_category": "travel_destination",
+      "memory_language": "en",
+      "query_language": "ta-Latn",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_05_4",
+    "user_id": "pilot_user_05_4",
+    "query": "நான் எந்த நாட்டிற்குச் செல்ல விரும்புகிறேன்?",
+    "language": "ta",
+    "script": "tamil",
+    "session_id": "pilot_user_05_4_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "english_memory_to_tamil_script_query",
+    "relevant_memory_ids": [
+      "mem_05_4_target"
+    ],
+    "annotation": {
+      "expected_answer": "Japan",
+      "fact_category": "travel_destination",
+      "memory_language": "en",
+      "query_language": "ta",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_06_1",
+    "user_id": "pilot_user_06_1",
+    "query": "When do I usually go walking?",
+    "language": "en",
+    "script": "latin",
+    "session_id": "pilot_user_06_1_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "tanglish_memory_to_english_query",
+    "relevant_memory_ids": [
+      "mem_06_1_target"
+    ],
+    "annotation": {
+      "expected_answer": "in the morning",
+      "fact_category": "exercise_time",
+      "memory_language": "ta-Latn",
+      "query_language": "en",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_06_2",
+    "user_id": "pilot_user_06_2",
+    "query": "When do I usually go walking?",
+    "language": "en",
+    "script": "latin",
+    "session_id": "pilot_user_06_2_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "tamil_script_memory_to_english_query",
+    "relevant_memory_ids": [
+      "mem_06_2_target"
+    ],
+    "annotation": {
+      "expected_answer": "in the morning",
+      "fact_category": "exercise_time",
+      "memory_language": "ta",
+      "query_language": "en",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_06_3",
+    "user_id": "pilot_user_06_3",
+    "query": "Naan eppo walking poren?",
+    "language": "ta-Latn",
+    "script": "latin",
+    "session_id": "pilot_user_06_3_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "english_memory_to_tanglish_query",
+    "relevant_memory_ids": [
+      "mem_06_3_target"
+    ],
+    "annotation": {
+      "expected_answer": "in the morning",
+      "fact_category": "exercise_time",
+      "memory_language": "en",
+      "query_language": "ta-Latn",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_06_4",
+    "user_id": "pilot_user_06_4",
+    "query": "நான் எப்போது நடைப்பயிற்சிக்குச் செல்கிறேன்?",
+    "language": "ta",
+    "script": "tamil",
+    "session_id": "pilot_user_06_4_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "english_memory_to_tamil_script_query",
+    "relevant_memory_ids": [
+      "mem_06_4_target"
+    ],
+    "annotation": {
+      "expected_answer": "in the morning",
+      "fact_category": "exercise_time",
+      "memory_language": "en",
+      "query_language": "ta",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_07_1",
+    "user_id": "pilot_user_07_1",
+    "query": "How do I like my filter coffee?",
+    "language": "en",
+    "script": "latin",
+    "session_id": "pilot_user_07_1_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "tanglish_memory_to_english_query",
+    "relevant_memory_ids": [
+      "mem_07_1_target"
+    ],
+    "annotation": {
+      "expected_answer": "without sugar",
+      "fact_category": "coffee_preference",
+      "memory_language": "ta-Latn",
+      "query_language": "en",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_07_2",
+    "user_id": "pilot_user_07_2",
+    "query": "How do I like my filter coffee?",
+    "language": "en",
+    "script": "latin",
+    "session_id": "pilot_user_07_2_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "tamil_script_memory_to_english_query",
+    "relevant_memory_ids": [
+      "mem_07_2_target"
+    ],
+    "annotation": {
+      "expected_answer": "without sugar",
+      "fact_category": "coffee_preference",
+      "memory_language": "ta",
+      "query_language": "en",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_07_3",
+    "user_id": "pilot_user_07_3",
+    "query": "Naan filter coffee eppadi kudippen?",
+    "language": "ta-Latn",
+    "script": "latin",
+    "session_id": "pilot_user_07_3_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "english_memory_to_tanglish_query",
+    "relevant_memory_ids": [
+      "mem_07_3_target"
+    ],
+    "annotation": {
+      "expected_answer": "without sugar",
+      "fact_category": "coffee_preference",
+      "memory_language": "en",
+      "query_language": "ta-Latn",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_07_4",
+    "user_id": "pilot_user_07_4",
+    "query": "நான் ஃபில்டர் காபியை எப்படிக் குடிப்பேன்?",
+    "language": "ta",
+    "script": "tamil",
+    "session_id": "pilot_user_07_4_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "english_memory_to_tamil_script_query",
+    "relevant_memory_ids": [
+      "mem_07_4_target"
+    ],
+    "annotation": {
+      "expected_answer": "without sugar",
+      "fact_category": "coffee_preference",
+      "memory_language": "en",
+      "query_language": "ta",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_08_1",
+    "user_id": "pilot_user_08_1",
+    "query": "Which day is my weekly team meeting?",
+    "language": "en",
+    "script": "latin",
+    "session_id": "pilot_user_08_1_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "tanglish_memory_to_english_query",
+    "relevant_memory_ids": [
+      "mem_08_1_target"
+    ],
+    "annotation": {
+      "expected_answer": "Tuesday",
+      "fact_category": "meeting_day",
+      "memory_language": "ta-Latn",
+      "query_language": "en",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_08_2",
+    "user_id": "pilot_user_08_2",
+    "query": "Which day is my weekly team meeting?",
+    "language": "en",
+    "script": "latin",
+    "session_id": "pilot_user_08_2_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "tamil_script_memory_to_english_query",
+    "relevant_memory_ids": [
+      "mem_08_2_target"
+    ],
+    "annotation": {
+      "expected_answer": "Tuesday",
+      "fact_category": "meeting_day",
+      "memory_language": "ta",
+      "query_language": "en",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_08_3",
+    "user_id": "pilot_user_08_3",
+    "query": "Enga weekly team meeting endha naal?",
+    "language": "ta-Latn",
+    "script": "latin",
+    "session_id": "pilot_user_08_3_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "english_memory_to_tanglish_query",
+    "relevant_memory_ids": [
+      "mem_08_3_target"
+    ],
+    "annotation": {
+      "expected_answer": "Tuesday",
+      "fact_category": "meeting_day",
+      "memory_language": "en",
+      "query_language": "ta-Latn",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  },
+  {
+    "query_id": "q_08_4",
+    "user_id": "pilot_user_08_4",
+    "query": "எங்கள் வாராந்திர குழுக் கூட்டம் எந்த நாளில் நடக்கும்?",
+    "language": "ta",
+    "script": "tamil",
+    "session_id": "pilot_user_08_4_session_2",
+    "query_timestamp": "2026-01-12T10:00:00+05:30",
+    "query_type": "english_memory_to_tamil_script_query",
+    "relevant_memory_ids": [
+      "mem_08_4_target"
+    ],
+    "annotation": {
+      "expected_answer": "Tuesday",
+      "fact_category": "meeting_day",
+      "memory_language": "en",
+      "query_language": "ta",
+      "cross_language": true,
+      "human_authored_synthetic": true
+    }
+  }
+]

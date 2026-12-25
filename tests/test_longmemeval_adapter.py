@@ -1,0 +1,50 @@
+import pytest
+
+from src.data.longmemeval_adapter import convert_records
+
+
+def sample_record():
+    return {
+        "question_id": "q1",
+        "question_type": "multi-session",
+        "question": "What drink does the user prefer?",
+        "answer": "Coffee",
+        "question_date": "2024-04-10T10:00:00",
+        "haystack_session_ids": ["s1", "s2"],
+        "haystack_dates": ["2024-04-01T09:00:00", "2024-04-05T09:00:00"],
+        "haystack_sessions": [
+            [{"role": "user", "content": "I like coffee."}],
+            [{"role": "assistant", "content": "You mentioned coffee."}],
+        ],
+        "answer_session_ids": ["s1"],
+    }
+
+
+def test_converts_sessions_and_evidence_to_existing_schema():
+    memories, queries = convert_records([sample_record()])
+    assert len(memories) == 2
+    assert memories[0]["memory_id"] == "q1::s1"
+    assert memories[0]["user_id"] == "lme:q1"
+    assert memories[0]["content"] == "user: I like coffee."
+    assert queries[0]["relevant_memory_ids"] == ["q1::s1"]
+    assert queries[0]["session_id"] == "query:q1"
+    assert queries[0]["query_timestamp"].endswith("+00:00")
+
+
+def test_rejects_misaligned_session_arrays():
+    record = sample_record()
+    record["haystack_dates"] = ["2024-04-01T09:00:00"]
+    with pytest.raises(ValueError, match="misaligned"):
+        convert_records([record])
+
+
+def test_rejects_missing_evidence_session():
+    record = sample_record()
+    record["answer_session_ids"] = ["missing"]
+    with pytest.raises(ValueError, match="evidence sessions missing"):
+        convert_records([record])
+
+
+def test_rejects_duplicate_question_ids():
+    with pytest.raises(ValueError, match="Duplicate question_id"):
+        convert_records([sample_record(), sample_record()])

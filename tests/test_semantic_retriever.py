@@ -16,11 +16,12 @@ class FakeEmbeddingModel:
 
     def encode_passages(self, texts):
         self.passages = texts
-        return np.asarray([[1.0, 0.0], [0.0, 1.0], [0.8, 0.2]])
+        base = np.asarray([[1.0, 0.0], [0.0, 1.0], [0.8, 0.2]])
+        return base[:len(texts)]
 
     def encode_queries(self, texts):
         self.queries = texts
-        return np.asarray([[1.0, 0.0]])
+        return np.asarray([[1.0, 0.0] for _ in texts])
 
 
 def make_memory(memory_id, user_id, content):

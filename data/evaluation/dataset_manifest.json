@@ -1,0 +1,31 @@
+{
+  "dataset_name": "Tamil-English Cross-Session Memory Retrieval Evaluation",
+  "dataset_version": "0.1.0-protocol",
+  "status": "protocol_defined_synthetic_smoke_test_only",
+  "languages_in_scope": ["en", "ta", "ta-en"],
+  "scripts_in_scope": ["latin", "tamil", "mixed"],
+  "split_unit": "user",
+  "evaluation_unit": "later_query_with_prior_session_relevant_memory_ids",
+  "annotation": {
+    "labels": ["relevant", "not_relevant", "insufficient_history"],
+    "multi_relevant_memories_allowed": true,
+    "independent_annotators_target": 2
+  },
+  "privacy": {
+    "permitted_sources": [
+      "authored_examples",
+      "appropriately_licensed_public_data",
+      "participant_contributed_data_with_informed_consent"
+    ],
+    "direct_identifiers_allowed": false,
+    "sensitive_personal_data_allowed": false
+  },
+  "current_data": {
+    "is_synthetic": true,
+    "is_research_evidence": false,
+    "memory_records": 3,
+    "evaluation_queries": 2
+  },
+  "planned_splits": ["train", "development", "test"],
+  "split_strategy": "group by pseudonymous user to prevent user-level leakage"
+}

@@ -33,3 +33,11 @@ Do not translate LongMemEval questions and present them as naturally occurring T
 
 ## License and provenance
 Check and retain the dataset's official licence and attribution from the dataset card at download time. Do not assume a third-party mirror has the same licence. Do not redistribute raw benchmark content without confirming the applicable terms.
+
+## Reproducible download
+
+The authors' repository documents the cleaned LongMemEval-S file at the following URL:
+
+`https://huggingface.co/datasets/xiaowu0162/longmemeval-cleaned/resolve/main/longmemeval_s_cleaned.json`
+
+Download it with `wget` or the Hugging Face CLI, then retain the original file outside version control. Record SHA-256 and download date in the run manifest.

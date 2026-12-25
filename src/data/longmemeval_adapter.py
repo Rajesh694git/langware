@@ -26,7 +26,7 @@ def parse_timestamp(value: Any, field: str) -> str:
         parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
     except ValueError:
         # The released benchmark also contains human-readable date strings.
-        cleaned = re.sub(r"\\s*\\([^)]*\\)", "", text)
+        cleaned = re.sub(r"\s*\([^)]*\)", "", text)
         parsed = date_parser.parse(cleaned)
     # The benchmark timestamps do not consistently carry a timezone.
     # Treat naive values as UTC solely for deterministic chronological ordering.
@@ -48,7 +48,7 @@ def session_text(session: Any, question_id: str, session_id: str) -> str:
             raise ValueError(f"{question_id}/{session_id}: turn content must be text")
         if content.strip():
             lines.append(f"{role}: {content.strip()}")
-    return "\\n".join(lines).strip()
+    return "\n".join(lines).strip()
 
 
 def convert_records(records: list[dict[str, Any]]) -> tuple[list[dict], list[dict]]:

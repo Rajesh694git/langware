@@ -108,6 +108,7 @@ def convert_records(records: list[dict[str, Any]]) -> tuple[list[dict], list[dic
         query = item.get("question")
         if not isinstance(query, str) or not query.strip():
             raise ValueError(f"{qid}: question must be non-empty text")
+        is_abstention = qid.endswith("_abs") or not evidence_ids
         queries.append({
             "query_id": qid,
             "user_id": user_id,
@@ -116,7 +117,9 @@ def convert_records(records: list[dict[str, Any]]) -> tuple[list[dict], list[dic
             "script": "latin",
             "session_id": f"query:{qid}",
             "query_timestamp": parse_timestamp(item.get("question_date"), f"{qid} question_date"),
-            "query_type": str(item.get("question_type", "unspecified")),
+            "query_type": "abstention" if is_abstention else str(item.get("question_type", "unspecified")),
+            "benchmark_question_type": str(item.get("question_type", "unspecified")),
+            "is_abstention": is_abstention,
             "relevant_memory_ids": [id_map[sid] for sid in evidence_ids],
             "expected_answer": item.get("answer"),
             "source_dataset": "LongMemEval-S",

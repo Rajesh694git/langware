@@ -22,19 +22,19 @@ WORD_RE = re.compile(r"[a-z]+", re.IGNORECASE)
 
 # Deliberately conservative starter lexicon. Extend only with documented review.
 TANGLISH_MARKERS = {
-    "aama", "aamam", "akka", "anna", " appa", "athu", "avanga",
+    "aama", "aamam", "akka", "anna", "appa", "athu", "avanga",
     "da", "dei", "di", "dhaan", "epdi", "eppadi", "enga", "enakku",
     "enna", "ennaku", "inga", "illa", "illai", "innaiku", "inniku",
     "ippo", "iruka", "irukku", "kooda", "ku", "la", "ma", "machan",
     "machi", "naan", "nalla", "nalai", "nalaiku", "nee", "neenga",
-    "panna", "pannina", "pannunga", "panra", "poren", "pudikkum",
+    "panna", "pannina", "pannunga", "pannuren", "panra", "poren", "pudikkum",
     "pidikkum", "romba", "sari", "sollu", "sollunga", "thaan",
     "unga", "unakku", "varen", "venam", "venum",
 }
 ENGLISH_MARKERS = {
     "a", "about", "an", "and", "are", "can", "do", "for", "from",
     "how", "i", "in", "is", "it", "me", "my", "of", "on", "or",
-    "please", "the", "to", "was", "we", "what", "when", "where",
+    "like", "please", "the", "to", "was", "we", "what", "when", "where",
     "with", "you", "your",
 }
 

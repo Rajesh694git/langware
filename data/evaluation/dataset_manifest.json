@@ -13,7 +13,8 @@
     "language": "English",
     "adapter": "src.data.longmemeval_adapter",
     "downloaded": false,
-    "evaluated": false
+    "evaluated": false,
+    "abstention_handling": "Retain empty-evidence questions with an abstention label; exclude them from retrieval ranking metrics and report separately."
   },
   "language_resources": [
     {
